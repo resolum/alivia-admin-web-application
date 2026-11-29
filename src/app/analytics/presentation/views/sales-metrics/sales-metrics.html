@@ -1,0 +1,114 @@
+<section class="page">
+  <header class="page-heading">
+    <div><h1>Métricas de ventas</h1><p>Contrataciones, suscripciones activadas e importe capturado por periodo.</p></div>
+    @if (metrics(); as data) { <p class="stamp">Calculado {{ stamp(data.computedAt) }}</p> }
+  </header>
+
+  <form class="filters" (ngSubmit)="load()" aria-label="Filtros de ventas">
+    <label class="field">Desde <input type="date" name="from" [ngModel]="from()" (ngModelChange)="setPeriod($event, to())" [max]="to()" required></label>
+    <label class="field">Hasta <input type="date" name="to" [ngModel]="to()" (ngModelChange)="setPeriod(from(), $event)" [min]="from()" required></label>
+    @if (plans().length) {
+      <label class="field">Plan
+        <select name="plan" [ngModel]="planId()" (ngModelChange)="planId.set($event)">
+          <option [ngValue]="null">Todos los planes</option>
+          @for (plan of plans(); track plan.id) { <option [ngValue]="plan.id">{{ plan.name }}</option> }
+        </select>
+      </label>
+    }
+    <label class="field">Comparar con
+      <select name="compare" [ngModel]="compare()" (ngModelChange)="compare.set($event)">
+        <option value="previous">Periodo anterior</option>
+        <option value="custom">Otro periodo</option>
+      </select>
+    </label>
+    @if (compare() === 'custom') {
+      <label class="field">Comparar desde <input type="date" name="compareFrom" [ngModel]="compareFrom()" (ngModelChange)="compareFrom.set($event)" [max]="compareTo()" required></label>
+      <label class="field">Comparar hasta <input type="date" name="compareTo" [ngModel]="compareTo()" (ngModelChange)="compareTo.set($event)" [min]="compareFrom()" required></label>
+    }
+    <button type="submit" class="button primary" [disabled]="loading()">{{ loading() ? 'Consultando…' : 'Consultar ventas' }}</button>
+  </form>
+
+  @if (invalid()) { <p class="invalid" role="alert">{{ invalid() }}</p> }
+  @if (error()) { <div class="notice error-notice" role="alert"><span>{{ error() }}</span><button type="button" (click)="load()">Reintentar</button></div> }
+
+  @if (loading() && !metrics()) {
+    <div class="loading card" aria-busy="true">Calculando ventas…</div>
+  } @else if (metrics(); as data) {
+    <p class="scope">{{ appliedRange() }}@if (planName(); as plan) { · {{ plan }} }</p>
+
+    @if (!data.hasResults) {
+      <div class="empty card" role="status">No hay ventas para estos filtros. Prueba con otro periodo u otro plan.</div>
+    } @else {
+      @if (comparison(); as compared) {
+        <section class="kpis" aria-label="Resumen del periodo">
+          @for (row of compared.rows; track row.label) {
+            <article>
+              <span>{{ row.label }}</span>
+              <strong>{{ row.now }}</strong>
+              <small>{{ row.hint }}</small>
+              <p class="delta" [class.up]="row.change.diff > 0" [class.down]="row.change.diff < 0">
+                {{ signed(row.change.diff) }}@if (row.change.percent !== null) { ({{ signed(row.change.percent) }} %) } {{ compared.label }} ({{ row.before }})
+              </p>
+            </article>
+          }
+          <article>
+            <span>Importe capturado</span>
+            @for (item of compared.revenue; track item.currency) {
+              <strong>{{ money(item.now, item.currency) }}</strong>
+              <p class="delta" [class.up]="item.change.diff > 0" [class.down]="item.change.diff < 0">
+                {{ item.change.diff > 0 ? '+' : '' }}{{ money(item.change.diff, item.currency) }}@if (item.change.percent !== null) { ({{ signed(item.change.percent) }} %) } {{ compared.label }}
+              </p>
+            } @empty { <strong>Sin importe</strong> }
+            <small>Mensualidad de las suscripciones cobradas</small>
+          </article>
+        </section>
+      }
+
+      <div class="breakdown">
+        <section class="card panel" aria-labelledby="plan-title">
+          <h2 id="plan-title">Por plan</h2>
+          <ul class="bars">
+            @for (row of byPlan(); track row.key) {
+              <li>
+                <div class="row"><b>{{ row.label }}</b><span>{{ row.figures.subscriptionsSold }} vendidas · {{ revenueText(row.figures.revenue) }}</span></div>
+                <div class="track" aria-hidden="true"><i [style.transform]="'scaleX(' + row.share + ')'"></i></div>
+              </li>
+            } @empty { <li class="none">Sin ventas por plan.</li> }
+          </ul>
+        </section>
+        <section class="card panel" aria-labelledby="cycle-title">
+          <h2 id="cycle-title">Por periodicidad</h2>
+          <ul class="bars">
+            @for (row of byCycle(); track row.key) {
+              <li>
+                <div class="row"><b>{{ row.label }}</b><span>{{ row.figures.subscriptionsSold }} vendidas · {{ revenueText(row.figures.revenue) }}</span></div>
+                <div class="track" aria-hidden="true"><i [style.transform]="'scaleX(' + row.share + ')'"></i></div>
+              </li>
+            } @empty { <li class="none">Sin ventas por periodicidad.</li> }
+          </ul>
+        </section>
+      </div>
+    }
+
+    <section class="card panel states" aria-labelledby="states-title">
+      <h2 id="states-title">Contrataciones por estado</h2>
+      <p class="hint">Procesos de contratación con actividad en el periodo, según su estado actual.</p>
+      @if (hiringsError()) {
+        <p class="none" role="alert">{{ hiringsError() }}</p>
+      } @else if (hiringStates(); as rows) {
+        @if (!rows[0]!.value && !rows[1]!.value && !rows[2]!.value) {
+          <p class="none">No hubo procesos de contratación en este periodo.</p>
+        } @else {
+          <div class="stack" aria-hidden="true">
+            @for (row of rows; track row.key) { @if (row.value) { <i class="{{ row.key.toLowerCase() }}" [style.flex-grow]="row.value"></i> } }
+          </div>
+          <ul class="legend">
+            @for (row of rows; track row.key) { <li class="{{ row.key.toLowerCase() }}"><span></span>{{ row.label }} <b>{{ row.value }}</b></li> }
+          </ul>
+        }
+      } @else {
+        <p class="none" aria-busy="true">Cargando contrataciones…</p>
+      }
+    </section>
+  }
+</section>

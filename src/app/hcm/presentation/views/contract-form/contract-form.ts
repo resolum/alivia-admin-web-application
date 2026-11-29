@@ -43,7 +43,7 @@ export class ContractForm implements OnInit {
     const contract = this.store.selected();
     this.storedStatus.set(contract?.status ?? null);
     if (contract?.status !== 'PENDING') this.form.controls.initialStatus.disable();
-    if (contract) this.form.patchValue({ code: contract.code, employeeId: contract.employeeId, position: contract.position, modality: contract.modality, weeklyHours: contract.weeklyHours, startDate: contract.startDate, endDate: contract.endDate ?? '', initialStatus: contract.status === 'ACTIVE' ? 'ACTIVE' : 'PENDING', notes: contract.notes });
+    if (contract) this.form.patchValue({ code: contract.code, employeeId: contract.employeeId, position: contract.position, modality: contract.modality, weeklyHours: contract.weeklyHours, startDate: contract.startDate, endDate: contract.endDate ?? '', initialStatus: contract.status === 'ACTIVE' ? 'ACTIVE' : 'PENDING', notes: contract.notes ?? '' });
   }
   protected async submit(): Promise<void> {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
