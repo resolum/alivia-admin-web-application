@@ -1,0 +1,85 @@
+<section class="page">
+  <header class="page-heading">
+    <div><h1>Métricas del negocio</h1><p>Resumen comercial y operativo de Alivia.</p></div>
+    @if (!denied()) { <a class="button secondary" routerLink="/metrics/sales">Ver métricas de ventas</a> }
+  </header>
+
+  @if (denied()) {
+    <div class="card restricted" role="alert">
+      <h2>Acceso restringido</h2>
+      <p>Las métricas globales son solo para el administrador del negocio. No se muestra información comercial.</p>
+    </div>
+  } @else {
+    <form class="filters" (ngSubmit)="load()" aria-label="Filtros del resumen">
+      <label class="field">Desde <input type="date" name="from" [ngModel]="from()" (ngModelChange)="from.set($event)" [max]="to()" required></label>
+      <label class="field">Hasta <input type="date" name="to" [ngModel]="to()" (ngModelChange)="to.set($event)" [min]="from()" required></label>
+      @if (plans().length) {
+        <label class="field">Plan
+          <select name="plan" [ngModel]="planId()" (ngModelChange)="planId.set($event)">
+            <option [ngValue]="null">Todos los planes</option>
+            @for (plan of plans(); track plan.id) { <option [ngValue]="plan.id">{{ plan.name }}</option> }
+          </select>
+        </label>
+      }
+      <label class="field">Estado de suscripción
+        <select name="status" [ngModel]="status()" (ngModelChange)="status.set($event)">
+          @for (item of statuses; track item) { <option [value]="item">{{ statusLabel[item] }}</option> }
+        </select>
+      </label>
+      <button type="submit" class="button primary" [disabled]="loading()">{{ loading() ? 'Actualizando…' : 'Aplicar filtros' }}</button>
+    </form>
+
+    @if (invalid()) { <p class="invalid" role="alert">{{ invalid() }}</p> }
+    @if (error()) { <div class="notice error-notice" role="alert"><span>{{ error() }}</span><button type="button" (click)="load()">Reintentar</button></div> }
+
+    @if (loading() && !overview()) {
+      <div class="loading card" aria-busy="true">Calculando indicadores…</div>
+    } @else if (overview(); as data) {
+      <p class="updated" role="status">Última actualización: <b>{{ stamp(data.computedAt) }}</b></p>
+      @if (data.incompleteSources.length) {
+        <div class="notice partial" role="note">No se pudieron leer {{ missing() }}. Esos indicadores figuran como no disponibles, no como cero.</div>
+      }
+
+      @if (empty()) {
+        <div class="empty card" role="status">Aún no hay operaciones registradas para este periodo.</div>
+      } @else {
+        <section class="indicators" aria-label="Indicadores globales">
+          @for (item of indicators(); track item.key) {
+            <button type="button" class="indicator" [class.active]="selected() === item.key" [attr.aria-expanded]="selected() === item.key"
+              aria-controls="indicator-detail" (click)="select(item.key)" [disabled]="item.value === null">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value ?? 'No disponible' }}</strong>
+              <small>{{ item.hint }}</small>
+            </button>
+          }
+        </section>
+
+        @if (detail(); as item) {
+          <section id="indicator-detail" class="card detail" aria-live="polite">
+            <header>
+              <h2>{{ item.label }}: desglose</h2>
+              @if (item.link) { <a class="button secondary" [routerLink]="item.link">Ver las operaciones</a> }
+            </header>
+            @if (!item.rows.length) {
+              <p class="none">Sin datos para desglosar en este periodo.</p>
+            } @else {
+              <ul class="bars">
+                @for (row of item.rows; track row.key) {
+                  <li>
+                    <div class="row"><b>{{ row.label }}</b><span>{{ row.value }}</span></div>
+                    <div class="track" aria-hidden="true"><i [style.transform]="'scaleX(' + row.share + ')'"></i></div>
+                  </li>
+                }
+              </ul>
+            }
+            @if (item.key === 'sales') {
+              <p class="revenue">Importe capturado:
+                @for (entry of revenue(); track entry[0]; let last = $last) { <b>{{ money(entry[1], entry[0]) }}</b>@if (!last) { + } } @empty { <b>sin importe</b> }
+              </p>
+            }
+          </section>
+        }
+      }
+    }
+  }
+</section>

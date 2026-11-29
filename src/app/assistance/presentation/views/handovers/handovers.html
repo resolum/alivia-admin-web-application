@@ -1,0 +1,104 @@
+<section class="page">
+  <header class="page-heading">
+    <div><h1>Relevos</h1><p>Entrega el turno al siguiente cuidador con lo atendido y lo pendiente.</p></div>
+    @if (persons().length > 1) {
+      <label class="person">Persona
+        <select name="person" [ngModel]="personId()" (ngModelChange)="choose($event)">
+          @for (person of persons(); track person.id) { <option [ngValue]="person.id">{{ personName(person) }}</option> }
+        </select>
+      </label>
+    }
+  </header>
+
+  @if (error()) { <div class="notice error-notice" role="alert"><span>{{ error() }}</span><button type="button" (click)="load()">Reintentar</button></div> }
+  @if (done()) { <div class="notice" role="status"><span>{{ done() }}</span></div> }
+
+  @if (loading() && !handovers().length && !shifts().length) {
+    <div class="loading card" aria-busy="true">Cargando relevos…</div>
+  } @else {
+    @if (me().length) {
+      <form class="card request" (ngSubmit)="request()" aria-labelledby="request-title">
+        <h2 id="request-title">Solicitar relevo</h2>
+        @if (!myShifts().length) {
+          <p class="none">No tienes turnos en curso ni próximos para entregar.</p>
+        } @else {
+          <div class="fields">
+            <label>Tu turno
+              <select name="from" [ngModel]="fromShiftId()" (ngModelChange)="chooseFrom($event)" required>
+                <option value="" disabled>Elige el turno que entregas</option>
+                @for (shift of myShifts(); track shift.id) { <option [value]="shift.id">{{ shiftText(shift.id) }}</option> }
+              </select>
+            </label>
+            <label>Siguiente cuidador
+              <select name="to" [ngModel]="toShiftId()" (ngModelChange)="toShiftId.set($event)" [disabled]="!fromShiftId()" required>
+                <option value="" disabled>{{ fromShiftId() && !nextShifts().length ? 'No hay turnos siguientes de otro cuidador' : 'Elige el turno que recibe' }}</option>
+                @for (shift of nextShifts(); track shift.id) { <option [value]="shift.id">{{ shiftOption(shift) }}</option> }
+              </select>
+            </label>
+            <label>Atendido en tu turno <small>Uno por línea</small>
+              <textarea name="attended" rows="3" [ngModel]="attended()" (ngModelChange)="attended.set($event)" placeholder="Medicamento de las 8:00 administrado"></textarea>
+            </label>
+            <label>Queda pendiente <small>Uno por línea</small>
+              <textarea name="pending" rows="3" [ngModel]="pending()" (ngModelChange)="pending.set($event)" placeholder="Control de presión a las 14:00"></textarea>
+            </label>
+          </div>
+          <button type="submit" class="button primary" [disabled]="!fromShiftId() || !toShiftId() || busy() === 'request'">{{ busy() === 'request' ? 'Enviando…' : 'Solicitar relevo' }}</button>
+        }
+      </form>
+    }
+
+    @if (personId() === null && !error()) {
+      <div class="empty card">No tienes personas asistidas a tu cargo.</div>
+    } @else if (!sorted().length) {
+      <div class="empty card">Aún no hay relevos registrados.</div>
+    } @else {
+      <ol class="list">
+        @for (handover of sorted(); track handover.id) {
+          <li class="card handover" [class.open]="isOpen(handover)">
+            <header>
+              <div>
+                <strong>{{ handover.fromCaregiverName ?? 'Cuidador' }} a {{ handover.toCaregiverName ?? 'Cuidador' }}</strong>
+                <small>{{ shiftText(handover.toShiftId) }}</small>
+              </div>
+              <span class="status {{ handover.status }}">{{ statusLabel[handover.status] }}@if (handover.substitute) { · sustituto }</span>
+            </header>
+
+            <div class="summary">
+              <section><h3>Atendido</h3>
+                @if (handover.attended.length) { <ul>@for (item of handover.attended; track $index) { <li>{{ item }}</li> }</ul> } @else { <p class="none">Sin registro.</p> }
+              </section>
+              <section><h3>Pendiente</h3>
+                @if (handover.pending.length) { <ul>@for (item of handover.pending; track $index) { <li>{{ item }}</li> }</ul> } @else { <p class="none">Nada pendiente.</p> }
+              </section>
+            </div>
+
+            <p class="meta">
+              Solicitado {{ when(handover.requestedAt) }}@if (handover.respondedAt) { · respondido {{ when(handover.respondedAt) }} }
+            </p>
+            @if (isOpen(handover)) {
+              <p class="keeps">{{ handover.fromCaregiverName ?? 'El cuidador actual' }} conserva la responsabilidad hasta que se confirme el reemplazo.</p>
+            }
+            @if (handover.escalatedAt) {
+              <p class="escalated" role="note">Escalado {{ when(handover.escalatedAt) }}: quedó registrado el riesgo de falta de cobertura para el cuidador principal.</p>
+            }
+
+            @if (isOpen(handover)) {
+              <div class="actions">
+                @if (role(handover) === 'incoming' && handover.status === 'pending') {
+                  <button type="button" class="button primary" (click)="answer(handover, true)" [disabled]="busy() === handover.id">Aceptar relevo</button>
+                  <button type="button" class="button secondary" (click)="answer(handover, false)" [disabled]="busy() === handover.id">No puedo tomarlo</button>
+                }
+                @if (role(handover) === 'other' && me().length) {
+                  <button type="button" class="button secondary" (click)="substitute(handover)" [disabled]="busy() === handover.id">Tomar el turno como sustituto</button>
+                }
+                @if (canEscalate(handover)) {
+                  <button type="button" class="button danger" (click)="escalate(handover)" [disabled]="busy() === handover.id">Escalar al cuidador principal</button>
+                }
+              </div>
+            }
+          </li>
+        }
+      </ol>
+    }
+  }
+</section>

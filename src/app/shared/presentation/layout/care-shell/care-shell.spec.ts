@@ -10,6 +10,6 @@ describe('CareShell', () => {
     const fixture = TestBed.createComponent(CareShell);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    for (const label of ['Portal de cuidado', 'Mi agenda', 'Medicación', 'Autonomía']) expect(text).toContain(label);
+    for (const label of ['Portal de cuidado', 'Mi agenda', 'Medicación', 'Relevos', 'Estado del hogar', 'Autonomía']) expect(text).toContain(label);
   });
 });

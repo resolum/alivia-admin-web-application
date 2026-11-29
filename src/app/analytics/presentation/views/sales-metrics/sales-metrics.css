@@ -1,0 +1,57 @@
+.page-heading p { max-width: 380px; }
+.page-heading .stamp { max-width: none; margin: 8px 0 0; color: #566176; font-size: 12px; }
+
+.filters { flex-wrap: wrap; align-items: flex-end; }
+.filters .field { flex: 0 1 170px; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 13px; color: #334057; font-size: 11px; font-weight: 800; }
+.filters .field input, .filters .field select { width: 100%; min-width: 0; min-height: 0; padding: 4px 0; background: none; color: #172540; font-weight: 700; }
+/* The global .filters input drops the outline; the label carries the focus ring instead. */
+.filters .field:focus-within { box-shadow: 0 0 0 2px #6b8ac4; }
+.filters .button { transition: opacity .15s ease-out; }
+.filters .button:active { transform: scale(.96); }
+.filters .button:disabled { cursor: progress; opacity: .6; }
+
+.invalid { margin: -6px 0 14px; color: #a32929; font-size: 13px; font-weight: 700; }
+.scope { margin: 0 0 12px; color: #334057; font-size: 13px; font-weight: 700; }
+
+/* The three figures the story asks for come first and largest: they are what the manager checks. */
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.kpis article { padding: 18px; background: #fff; border: 1px solid #edf0f7; border-radius: 12px; }
+.kpis span { display: block; color: #566176; font-size: 12px; font-weight: 700; }
+.kpis strong { display: block; margin-top: 8px; color: #0c307a; font-size: 30px; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.kpis small { display: block; margin-top: 4px; color: #5d687a; font-size: 11px; }
+.delta { margin: 10px 0 0; color: #566176; font-size: 12px; font-variant-numeric: tabular-nums; }
+.delta.up { color: #126f61; }
+.delta.down { color: #a32929; }
+
+.breakdown { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.panel { padding: 20px; }
+.panel h2 { margin: 0 0 14px; color: #092765; font-size: 17px; }
+.none { margin: 0; color: #5d687a; font-size: 13px; }
+.hint { margin: -8px 0 14px; color: #5d687a; font-size: 12px; }
+
+.bars { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.bars .row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.bars .row b { color: #172540; }
+.bars .row span { color: #485368; font-variant-numeric: tabular-nums; text-align: right; }
+.track { height: 8px; border-radius: 4px; background: #eef1fa; overflow: hidden; }
+/* scaleX keeps the bar change on the compositor when the filters reload. */
+.track i { display: block; height: 100%; background: #0c307a; transform-origin: left; transition: transform .3s cubic-bezier(.2, 0, 0, 1); }
+
+.stack { display: flex; gap: 3px; height: 14px; margin-bottom: 12px; }
+.stack i { flex-basis: 0; min-width: 6px; border-radius: 3px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; padding: 0; list-style: none; color: #334057; font-size: 13px; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend span { width: 10px; height: 10px; border-radius: 2px; }
+.legend b { font-variant-numeric: tabular-nums; }
+.stack .completed, .legend .completed span { background: #1d9a80; }
+.stack .pending, .legend .pending span { background: #c98a00; }
+.stack .canceled, .legend .canceled span { background: #8a94a6; }
+
+@media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
+@media (max-width: 900px) { .kpis, .breakdown { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .filters .field { flex: 1 1 100%; }
+  .filters .button { flex: 1 1 100%; min-height: 44px; }
+  .bars .row { flex-direction: column; gap: 2px; }
+  .bars .row span { text-align: left; }
+}

@@ -1,0 +1,100 @@
+<section class="page">
+  <header class="page-heading">
+    <div><h1>Estado del hogar</h1><p>Último estado de los dispositivos y lo que pasó en la vivienda.</p></div>
+    <div class="actions">
+      @if (persons().length > 1) {
+        <label class="person">Persona
+          <select name="person" [ngModel]="personId()" (ngModelChange)="choose($event)">
+            @for (person of persons(); track person.id) { <option [ngValue]="person.id">{{ personName(person) }}</option> }
+          </select>
+        </label>
+      }
+      @if (personId() !== null) { <button type="button" class="button secondary" (click)="load()" [disabled]="loading()">{{ loading() ? 'Actualizando…' : 'Actualizar' }}</button> }
+    </div>
+  </header>
+
+  @if (error()) { <div class="notice error-notice" role="alert"><span>{{ error() }}</span>@if (personId() !== null) { <button type="button" (click)="load()">Reintentar</button> }</div> }
+
+  @if (loading() && !status()) {
+    <div class="loading card" aria-busy="true">Consultando el hogar…</div>
+  } @else if (!persons().length && !error()) {
+    <div class="empty card">No tienes personas asistidas a tu cargo. Cuando te inviten a una red de cuidado, su hogar aparecerá aquí.</div>
+  } @else if (status(); as home) {
+    <div class="link {{ home.edgeLink.toLowerCase() }}" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <strong>{{ home.edgeLink === 'OFFLINE' ? 'Vivienda sin conexión' : home.edgeLink === 'ONLINE' ? 'Vivienda en línea' : 'La vivienda aún no reporta' }}</strong>
+        <p>
+          @if (home.edgeLink === 'OFFLINE') {
+            Sin Internet desde {{ when(home.offlineSince) }}. Los dispositivos siguen funcionando dentro de casa; lo que ves es el último estado confirmado.
+          }
+          Última actualización: <b>{{ when(home.lastUpdatedAt) }}</b>.
+          @if (home.mayHavePendingEvents) { Pueden existir eventos pendientes: se agregarán al historial, sin repetirse, cuando la vivienda se sincronice. }
+        </p>
+      </div>
+    </div>
+
+    @if (syncedCount()) {
+      <p class="sync-result" role="status">{{ syncedCount() }} {{ syncedCount() === 1 ? 'evento ocurrido sin Internet se sincronizó' : 'eventos ocurridos sin Internet se sincronizaron' }} y figura{{ syncedCount() === 1 ? '' : 'n' }} una sola vez en el historial.</p>
+    }
+
+    <div class="grid">
+      <section class="card panel" aria-labelledby="devices-title">
+        <h2 id="devices-title">Dispositivos</h2>
+        @if (home.edges.length) {
+          <ul class="edges">
+            @for (edge of home.edges; track edge.edgeId) {
+              <li><span>{{ edgeKindLabel[edge.kind] }}</span><span class="tag {{ edge.link.toLowerCase() }}">{{ linkLabel[edge.link] }}</span></li>
+            }
+          </ul>
+        }
+        @if (!home.devices.length) {
+          <p class="none">Aún no hay dispositivos instalados en esta vivienda.</p>
+        } @else {
+          <ul class="devices">
+            @for (device of home.devices; track device.deviceId) {
+              <li [class.stale]="device.stale">
+                <div><strong>{{ device.alias ?? deviceType(device.type) }}</strong><small>{{ deviceType(device.type) }}@if (device.roomKey) { · {{ device.roomKey }} }</small></div>
+                <div class="state">
+                  <b>{{ stateText(device) ?? 'Sin reportes' }}</b>
+                  <small>
+                    @if (device.connectionStatus === 'UNKNOWN') { Nunca reportó }
+                    @else if (device.stale) { Último estado conocido · {{ when(device.lastUpdatedAt) }} }
+                    @else if (device.connectionStatus === 'DISCONNECTED') { Desconectado · {{ when(device.lastUpdatedAt) }} }
+                    @else { {{ when(device.lastUpdatedAt) }} }
+                  </small>
+                  @if (device.batteryPct != null && device.batteryPct <= 20) { <small class="warn">Batería {{ device.batteryPct }} %</small> }
+                  @if (device.faults?.length) { <small class="warn">{{ device.faults!.join(', ') }}</small> }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card panel" aria-labelledby="events-title">
+        <h2 id="events-title">Eventos recientes</h2>
+        @if (!events().length) {
+          <p class="none">Aún no hay acciones ni alertas registradas.</p>
+        } @else {
+          <ol class="events">
+            @for (event of events(); track event.eventId) {
+              <li class="{{ eventTone(event) }}">
+                <time>{{ when(event.occurredAt) }}</time>
+                <div>
+                  <strong>{{ eventTypeText(event.type) }}{{ actionText(event.action) ? ': ' + actionText(event.action) : '' }}</strong>
+                  <small>
+                    {{ deviceOf(event) ?? 'Vivienda' }}
+                    @if (resultText(event.result); as result) { · {{ result }} }
+                    @if (event.detail) { · {{ event.detail }} }
+                  </small>
+                  @if (synced(event)) { <small class="tag synced">Ocurrió sin Internet</small> }
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      </section>
+    </div>
+  }
+</section>

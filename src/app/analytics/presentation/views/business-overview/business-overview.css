@@ -1,0 +1,51 @@
+.page-heading p { max-width: 340px; }
+
+.filters { flex-wrap: wrap; align-items: flex-end; }
+.filters .field { flex: 0 1 180px; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 13px; color: #334057; font-size: 11px; font-weight: 800; }
+.filters .field input, .filters .field select { width: 100%; min-width: 0; min-height: 0; padding: 4px 0; background: none; color: #172540; font-weight: 700; }
+/* The global .filters input drops the outline; the label carries the focus ring instead. */
+.filters .field:focus-within { box-shadow: 0 0 0 2px #6b8ac4; }
+.filters .button:disabled { cursor: progress; opacity: .6; }
+
+.invalid { margin: -6px 0 14px; color: #a32929; font-size: 13px; font-weight: 700; }
+.updated { margin: 0 0 12px; color: #334057; font-size: 13px; }
+.notice.partial { background: #fff4dc; color: #5e4100; }
+
+.restricted { max-width: 560px; }
+.restricted h2 { margin: 0 0 8px; color: #092765; font-size: 20px; }
+.restricted p { margin: 0; color: #485368; font-size: 14px; line-height: 1.5; }
+
+/* Each indicator is the way into its own breakdown, so it is a real button, not a static tile. */
+.indicators { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.indicator { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 120px; padding: 16px; border: 1px solid #edf0f7; border-radius: 12px; background: #fff; color: inherit; text-align: left; transition: border-color .15s ease-out, box-shadow .15s ease-out; }
+.indicator span { color: #566176; font-size: 12px; font-weight: 700; }
+.indicator strong { color: #0c307a; font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+.indicator small { color: #5d687a; font-size: 11px; }
+.indicator:hover:not(:disabled) { border-color: #b7c4e6; }
+.indicator:focus-visible { outline: 2px solid #0c307a; outline-offset: 2px; }
+.indicator.active { border-color: #0c307a; box-shadow: 0 0 0 1px #0c307a; }
+.indicator:disabled { cursor: default; }
+.indicator:disabled strong { color: #5d687a; font-size: 18px; }
+
+.detail { padding: 20px; }
+.detail header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.detail h2 { margin: 0; color: #092765; font-size: 17px; }
+.none { margin: 0; color: #5d687a; font-size: 13px; }
+.revenue { margin: 14px 0 0; color: #334057; font-size: 13px; }
+
+.bars { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.bars .row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.bars .row b { color: #172540; }
+.bars .row span { color: #485368; font-variant-numeric: tabular-nums; }
+.track { height: 8px; border-radius: 4px; background: #eef1fa; overflow: hidden; }
+.track i { display: block; height: 100%; background: #0c307a; transform-origin: left; transition: transform .3s cubic-bezier(.2, 0, 0, 1); }
+
+@media (prefers-reduced-motion: reduce) { .track i, .indicator { transition: none; } }
+@media (max-width: 1100px) { .indicators { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .indicators { grid-template-columns: 1fr 1fr; }
+  .page-heading, .detail header { flex-direction: column; align-items: stretch; }
+  .filters .field { flex: 1 1 100%; }
+  .filters .button, .detail .button, .page-heading .button { min-height: 44px; }
+}
+@media (max-width: 420px) { .indicators { grid-template-columns: 1fr; } }

@@ -1,0 +1,58 @@
+.page-heading p { max-width: 360px; }
+.actions { flex-wrap: wrap; align-items: center; }
+.person { display: flex; align-items: center; gap: 8px; color: #334057; font-size: 12px; font-weight: 800; }
+.person select { min-height: 40px; padding: 0 12px; border: 1px solid #e4e8f2; border-radius: 8px; background: #fff; color: #172540; font-weight: 700; }
+.button:disabled { cursor: progress; opacity: .6; }
+
+/* The connection banner is the focal point: the caregiver must read at once whether what they see is live. */
+.link { display: flex; gap: 14px; margin-bottom: 14px; padding: 16px 18px; border-radius: 12px; background: #e9f8f3; color: #124f45; }
+.link strong { font-size: 15px; }
+.link p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+.link .dot { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: #1d9a80; }
+.link.offline { background: #fff4dc; color: #5e4100; }
+.link.offline .dot { background: #c98a00; }
+.link.unknown { background: #eef1f7; color: #3c475b; }
+.link.unknown .dot { background: #8a94a6; }
+
+.sync-result { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: #eef2ff; color: #22396b; font-size: 13px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.panel { padding: 20px; }
+.panel h2 { margin: 0 0 12px; color: #092765; font-size: 17px; }
+.none { margin: 0; color: #5d687a; font-size: 13px; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+.edges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.edges li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: #f2f4fd; color: #334057; font-size: 12px; }
+
+.devices li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #eef0f6; }
+.devices li:first-child { border-top: 0; }
+.devices strong, .devices small, .events strong, .events small { display: block; }
+.devices strong { color: #172540; font-size: 14px; }
+.devices small, .events small { margin-top: 2px; color: #5d687a; font-size: 12px; }
+.state { text-align: right; }
+.state b { color: #0c307a; font-size: 14px; }
+/* A stale state is dimmed, not marked red: the device may be fine, the home is just not heard. */
+.devices li.stale .state b { color: #5d687a; }
+.warn { color: #8a5a00 !important; }
+
+.events li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid #eef0f6; font-size: 13px; }
+.events li:first-child { border-top: 0; }
+.events time { color: #566176; font-size: 12px; font-variant-numeric: tabular-nums; }
+.events strong { color: #172540; }
+.events li.danger strong { color: #a32929; }
+.events li.warning strong { color: #7a5200; }
+
+.tag { display: inline-block; width: max-content; padding: 3px 9px; border-radius: 10px; background: #e8ebf2; color: #4f5868; font-size: 10px; font-weight: 800; }
+.tag.online { background: #d9faf2; color: #126f61; }
+.tag.offline { background: #fff1d6; color: #7a5200; }
+.tag.synced { margin-top: 4px; background: #e6eaff; color: #264a94; }
+
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; }
+  .page-heading { flex-direction: column; }
+  .actions, .person, .person select { width: 100%; }
+  .person select { flex: 1; }
+  .button { min-height: 44px; }
+}
+@media (max-width: 420px) { .events li { grid-template-columns: 1fr; gap: 2px; } }

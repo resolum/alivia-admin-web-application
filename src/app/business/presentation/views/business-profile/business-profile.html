@@ -1,0 +1,182 @@
+<section class="page">
+  <header class="page-heading">
+    <div>
+      <h1>Perfil del negocio</h1>
+      <p>Administra la personería jurídica, presencia institucional y canales de contacto oficial de Alivia.</p>
+    </div>
+  </header>
+
+  @if (error()) { <div class="notice error-notice" role="alert"><span>{{ error() }}</span></div> }
+  @if (saved()) { <div class="notice saved" role="status"><span>Perfil actualizado.</span></div> }
+
+  @if (loading()) {
+    <div class="loading card" aria-busy="true">Cargando el perfil del negocio…</div>
+  } @else if (missing()) {
+    <div class="empty card">Tu cuenta aún no tiene un negocio con perfil institucional registrado.</div>
+  } @else if (profile(); as data) {
+    <div class="tabs" role="tablist" aria-label="Secciones del perfil">
+      <span class="pill" #pill aria-hidden="true"></span>
+      @for (item of tabs; track item.id; let i = $index) {
+        <button #tabButton type="button" role="tab" [id]="'tab-' + item.id" [attr.aria-selected]="tab() === item.id" [attr.aria-controls]="'panel-' + item.id"
+          [tabIndex]="tab() === item.id ? 0 : -1" (click)="select(item.id)" (keydown)="onTabKey($event, i)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            @switch (item.id) {
+              @case ('identity') { <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4" /> }
+              @case ('contact') { <path d="M3 6h18v12H3zM3 7l9 6 9-6" /> }
+              @case ('location') { <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" /> }
+              @case ('clients') { <path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1zM17 19c0 1.1-2.2 2-5 2" /> }
+            }
+          </svg>
+          {{ item.label }}
+        </button>
+      }
+    </div>
+
+    <form (ngSubmit)="save()" novalidate>
+      @let f = form();
+      @let e = errors();
+      <section class="card panel" role="tabpanel" [id]="'panel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
+        @switch (tab()) {
+          @case ('identity') {
+            <header class="panel-head"><div><h2>Identidad del negocio</h2><p>Logotipo, denominación tributaria y personería registrada.</p></div></header>
+            <div class="logo-row">
+              <div class="logo">
+                @if (logoPreview() ?? data.photoUrl; as src) { <img [src]="src" [alt]="'Logotipo de ' + (data.businessName ?? 'el negocio')"> }
+                @else { <span>{{ data.businessName ?? 'Sin logotipo' }}</span> }
+              </div>
+              <div>
+                <h3>Logotipo institucional principal <small>PNG / SVG</small></h3>
+                <p>Visible en la plataforma web, el panel de cuidadores y las notificaciones.</p>
+                @if (f) {
+                  <div class="logo-actions">
+                    <label class="button secondary upload">Cambiar logotipo<input type="file" accept="image/png,image/svg+xml" (change)="chooseLogo($event)"></label>
+                    @if (logo()) { <button type="button" class="link" (click)="clearLogo()">Quitar el nuevo</button> }
+                    <small>Máx. 2 MB</small>
+                  </div>
+                  @if (logoProblem()) { <p class="field-error" role="alert">{{ logoProblem() }}</p> }
+                }
+              </div>
+            </div>
+            <dl class="fields">
+              <div>
+                <dt><label for="businessName">Nombre comercial</label></dt>
+                <dd>@if (f) { <input id="businessName" name="businessName" [ngModel]="f.businessName" (ngModelChange)="setField('businessName', $event)" [attr.aria-invalid]="!!e.businessName" maxlength="120">
+                  @if (e.businessName) { <span class="field-error">{{ e.businessName }}</span> } } @else { {{ data.businessName ?? 'Sin registrar' }} }</dd>
+              </div>
+              <div>
+                <dt><label for="legalName">Razón social</label></dt>
+                <dd>@if (f) { <input id="legalName" name="legalName" [ngModel]="f.legalName" (ngModelChange)="setField('legalName', $event)" [attr.aria-invalid]="!!e.legalName" maxlength="160">
+                  @if (e.legalName) { <span class="field-error">{{ e.legalName }}</span> } } @else { {{ data.legalName ?? 'Sin registrar' }} }</dd>
+              </div>
+              <div>
+                <dt>RUC (Registro Único de Contribuyente)</dt>
+                <dd class="mono">{{ data.ruc ?? 'Sin registrar' }}@if (f) { <small class="locked">No se modifica desde este perfil.</small> }</dd>
+              </div>
+              <div>
+                <dt><label for="mainActivity">Actividad económica principal</label></dt>
+                <dd>@if (f) { <input id="mainActivity" name="mainActivity" [ngModel]="f.mainActivity" (ngModelChange)="setField('mainActivity', $event)" maxlength="160"> } @else { {{ data.mainActivity ?? 'Sin registrar' }} }</dd>
+              </div>
+              <div class="wide">
+                <dt><label for="description">Descripción institucional y propósito</label></dt>
+                <dd>@if (f) { <textarea id="description" name="description" rows="3" [ngModel]="f.description" (ngModelChange)="setField('description', $event)" maxlength="600"></textarea> } @else { {{ data.description ?? 'Sin registrar' }} }</dd>
+              </div>
+            </dl>
+          }
+          @case ('contact') {
+            <header class="panel-head"><div><h2>Información de contacto</h2><p>Canales de representación legal y relaciones comerciales.</p></div></header>
+            <dl class="fields">
+              <div>
+                <dt>Correo de contacto institucional</dt>
+                <dd>@if (data.emailAddress) { <a [href]="'mailto:' + data.emailAddress">{{ data.emailAddress }}</a> } @else { Sin registrar }
+                  @if (f) { <small class="locked">No se modifica desde este perfil.</small> }</dd>
+              </div>
+              <div>
+                <dt><label for="businessPhone">Teléfono principal corporativo</label></dt>
+                <dd>@if (f) { <input id="businessPhone" name="businessPhone" type="tel" inputmode="tel" autocomplete="tel" [ngModel]="f.businessPhone" (ngModelChange)="setField('businessPhone', $event)" [attr.aria-invalid]="!!e.businessPhone">
+                  @if (e.businessPhone) { <span class="field-error">{{ e.businessPhone }}</span> } }
+                  @else if (data.businessPhone) { <a [href]="'tel:+' + data.businessPhone">{{ phoneText(data.businessPhone) }}</a> } @else { Sin registrar }</dd>
+              </div>
+              <div>
+                <dt><label for="whatsappNum">WhatsApp institucional</label></dt>
+                <dd>@if (f) { <input id="whatsappNum" name="whatsappNum" type="tel" inputmode="tel" [ngModel]="f.whatsappNum" (ngModelChange)="setField('whatsappNum', $event)" [attr.aria-invalid]="!!e.whatsappNum">
+                  @if (e.whatsappNum) { <span class="field-error">{{ e.whatsappNum }}</span> } }
+                  @else if (data.whatsappNum) { <a [href]="'https://wa.me/' + data.whatsappNum" target="_blank" rel="noopener">{{ phoneText(data.whatsappNum) }}</a> } @else { Sin registrar }</dd>
+              </div>
+            </dl>
+          }
+          @case ('location') {
+            <header class="panel-head"><div><h2>Ubicación corporativa</h2><p>Sede administrativa de Alivia; no representa domicilios de clientes.</p></div></header>
+            <div class="location">
+              <dl class="fields single">
+                <div>
+                  <dt><label for="streetAddress">Dirección principal</label></dt>
+                  <dd class="strong">@if (f) { <input id="streetAddress" name="streetAddress" autocomplete="address-line1" [ngModel]="f.streetAddress" (ngModelChange)="setField('streetAddress', $event)" [attr.aria-invalid]="!!e.streetAddress">
+                    @if (e.streetAddress) { <span class="field-error">{{ e.streetAddress }}</span> } } @else { {{ data.address?.formattedAddress ?? 'Sin registrar' }} }</dd>
+                </div>
+                @if (!f && district()) { <div><dt>Distrito</dt><dd>{{ district() }}</dd></div> }
+                @if (f) {
+                  <div class="coords">
+                    <div><dt><label for="latitude">Latitud</label></dt><dd><input id="latitude" name="latitude" inputmode="decimal" [ngModel]="f.latitude" (ngModelChange)="setField('latitude', $event)" [attr.aria-invalid]="!!e.latitude">
+                      @if (e.latitude) { <span class="field-error">{{ e.latitude }}</span> }</dd></div>
+                    <div><dt><label for="longitude">Longitud</label></dt><dd><input id="longitude" name="longitude" inputmode="decimal" [ngModel]="f.longitude" (ngModelChange)="setField('longitude', $event)" [attr.aria-invalid]="!!e.longitude">
+                      @if (e.longitude) { <span class="field-error">{{ e.longitude }}</span> }</dd></div>
+                  </div>
+                  <div><dt><label for="placeId">ID del lugar en Google Maps</label></dt><dd><input id="placeId" name="placeId" autocapitalize="none" autocorrect="off" [ngModel]="f.placeId" (ngModelChange)="setField('placeId', $event)" [attr.aria-invalid]="!!e.placeId">
+                    @if (e.placeId) { <span class="field-error">{{ e.placeId }}</span> }</dd></div>
+                }
+              </dl>
+              @if (hasMap()) {
+                <figure class="map">
+                  <iframe #map title="Mapa de la sede de Alivia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  <figcaption>
+                    <span>Coordenadas: {{ data.address!.latitude }}, {{ data.address!.longitude }}</span>
+                    <a [href]="mapLink()" target="_blank" rel="noopener">Ver en Google Maps</a>
+                  </figcaption>
+                </figure>
+              }
+            </div>
+          }
+          @case ('clients') {
+            <header class="panel-head"><div><h2>Información para clientes y comunicaciones</h2><p>Datos que ven las familias y cuidadores en correos y soporte.</p></div></header>
+            <dl class="fields">
+              <div>
+                <dt>Horario de atención al público</dt>
+                <dd>{{ hours() ?? 'Sin registrar' }}@if (f) { <small class="locked">El horario se mantiene; no se edita desde esta pantalla.</small> }</dd>
+              </div>
+              <div>
+                <dt><label for="supportEmail">Correo de mesa de ayuda y soporte técnico</label></dt>
+                <dd>@if (f) { <input id="supportEmail" name="supportEmail" type="email" autocapitalize="none" autocomplete="email" [ngModel]="f.supportEmail" (ngModelChange)="setField('supportEmail', $event)" [attr.aria-invalid]="!!e.supportEmail">
+                  @if (e.supportEmail) { <span class="field-error">{{ e.supportEmail }}</span> } }
+                  @else if (data.supportEmail) { <a [href]="'mailto:' + data.supportEmail">{{ data.supportEmail }}</a> } @else { Sin registrar }</dd>
+              </div>
+              <div>
+                <dt>Central de emergencias y WhatsApp oficial</dt>
+                <dd>{{ phoneText(data.businessPhone) ?? 'Sin teléfono' }} · WhatsApp {{ phoneText(data.whatsappNum) ?? 'sin registrar' }}
+                  @if (f) { <small class="locked">Se editan en Información de contacto.</small> }</dd>
+              </div>
+              <div>
+                <dt><label for="slogan">Lema en comunicaciones</label></dt>
+                <dd>@if (f) { <input id="slogan" name="slogan" [ngModel]="f.slogan" (ngModelChange)="setField('slogan', $event)" maxlength="160"> } @else { {{ data.slogan ?? 'Sin registrar' }} }</dd>
+              </div>
+            </dl>
+          }
+        }
+      </section>
+
+      <footer class="foot">
+        <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" /></svg>
+          Solo el <b>Administrador General</b> cuenta con permisos para modificar la información institucional (Ley N° 29733 de Protección de Datos Personales).</p>
+        @if (editing()) {
+          <div class="actions">
+            <button type="button" class="button secondary" (click)="cancel()" [disabled]="saving()">Cancelar</button>
+            <button type="submit" class="button primary" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar cambios' }}</button>
+          </div>
+        } @else {
+          <button type="button" class="button primary" (click)="edit()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" /></svg>Editar perfil
+          </button>
+        }
+      </footer>
+    </form>
+  }
+</section>
