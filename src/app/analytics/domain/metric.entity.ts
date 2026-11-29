@@ -58,7 +58,7 @@ export function delta(current: number, previous: number): { diff: number; percen
 }
 
 /** Every currency of either side, so a currency that disappeared still shows its drop. */
-export const currenciesOf = (...revenues: Revenue[]) => [...new Set(revenues.flatMap(revenue => Object.keys(revenue)))].sort();
+export const currenciesOf = (...revenues: Revenue[]) => [...new Set(revenues.flatMap(revenue => Object.keys(revenue)))].sort((a, b) => a.localeCompare(b));
 
 export function money(amount: number, currency: string): string {
   try { return new Intl.NumberFormat('es-PE', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount); }

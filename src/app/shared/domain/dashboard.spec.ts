@@ -12,6 +12,7 @@ describe('dashboard', () => {
     expect(greeting(new Date('2026-11-28T13:00:00Z'))).toBe('Buenos días');
     expect(greeting(new Date('2026-11-28T20:00:00Z'))).toBe('Buenas tardes');
     expect(greeting(new Date('2026-11-29T02:00:00Z'))).toBe('Buenas noches');
+    expect(greeting(new Date('2026-11-29T05:14:00Z'))).toBe('Buenas noches');
   });
 
   it('counts the open orders and lists today by start time', () => {

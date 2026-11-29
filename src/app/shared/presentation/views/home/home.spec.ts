@@ -41,7 +41,7 @@ describe('Home', () => {
   it('greets the administrator and shows the counts to act on', async () => {
     const { fixture, element } = setup();
     await settle(fixture);
-    expect(text(element, 'h1')).toMatch(/^Buen(os|as) \w+, Valeria$/);
+    expect(text(element, 'h1')).toMatch(/^Buen(os días|as tardes|as noches), Valeria$/);
     const kpis = [...element.querySelectorAll('.kpi strong')].map(item => item.textContent);
     expect(kpis).toEqual(['2', '1', '1', '1']);
     expect(text(element, '.kpi')).toContain('1 sin asignar');

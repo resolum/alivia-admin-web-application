@@ -110,7 +110,7 @@
               <dl class="fields single">
                 <div>
                   <dt><label for="streetAddress">Dirección principal</label></dt>
-                  <dd class="strong">@if (f) { <input id="streetAddress" name="streetAddress" autocomplete="street-address" [ngModel]="f.streetAddress" (ngModelChange)="setField('streetAddress', $event)" [attr.aria-invalid]="!!e.streetAddress">
+                  <dd class="strong">@if (f) { <input id="streetAddress" name="streetAddress" autocomplete="address-line1" [ngModel]="f.streetAddress" (ngModelChange)="setField('streetAddress', $event)" [attr.aria-invalid]="!!e.streetAddress">
                     @if (e.streetAddress) { <span class="field-error">{{ e.streetAddress }}</span> } } @else { {{ data.address?.formattedAddress ?? 'Sin registrar' }} }</dd>
                 </div>
                 @if (!f && district()) { <div><dt>Distrito</dt><dd>{{ district() }}</dd></div> }
@@ -125,9 +125,9 @@
                     @if (e.placeId) { <span class="field-error">{{ e.placeId }}</span> }</dd></div>
                 }
               </dl>
-              @if (mapUrl(); as url) {
+              @if (hasMap()) {
                 <figure class="map">
-                  <iframe [src]="url" title="Mapa de la sede de Alivia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  <iframe #map title="Mapa de la sede de Alivia" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                   <figcaption>
                     <span>Coordenadas: {{ data.address!.latitude }}, {{ data.address!.longitude }}</span>
                     <a [href]="mapLink()" target="_blank" rel="noopener">Ver en Google Maps</a>

@@ -33,7 +33,9 @@ export class HomeStatus implements OnInit {
   private readonly deviceNames = computed(() => new Map((this.status()?.devices ?? []).map(device => [device.deviceId, device.alias ?? deviceType(device.type)])));
   protected readonly syncedCount = computed(() => this.events().filter(synced).length);
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void { void this.initialize(); }
+
+  private async initialize(): Promise<void> {
     try {
       const persons = await this.api.assistedPersons();
       this.persons.set(persons);

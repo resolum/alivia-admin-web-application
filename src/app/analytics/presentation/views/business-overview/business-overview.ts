@@ -75,7 +75,9 @@ export class BusinessOverview implements OnInit {
       && !data.installations?.total && !sum(data.alertsBySeverity) && !sum(data.devicesByConnectionStatus);
   });
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void { void this.initialize(); }
+
+  private async initialize(): Promise<void> {
     this.plansApi.listPlans().then(plans => this.plans.set(plans), () => this.plans.set([]));
     await this.load();
   }

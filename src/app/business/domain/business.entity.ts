@@ -73,7 +73,7 @@ export function phoneText(phone: string | null): string | null {
   return match ? `+51 ${match[1]} ${match[2]} ${match[3]}` : `+${phone}`;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const PHONE = /^[1-9]\d{6,14}$/;
 
 /** Spanish message per invalid field, mirroring the backend's value objects. The backend also checks each phone exists in its country plan. */

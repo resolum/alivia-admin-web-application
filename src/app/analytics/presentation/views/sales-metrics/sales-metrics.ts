@@ -78,7 +78,9 @@ export class SalesMetrics implements OnInit {
     return shares(counts, hiringStateLabel).sort((a, b) => STATES.indexOf(a.key as HiringState) - STATES.indexOf(b.key as HiringState));
   });
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void { void this.initialize(); }
+
+  private async initialize(): Promise<void> {
     this.plansApi.listPlans().then(plans => this.plans.set(plans), () => this.plans.set([]));
     await this.load();
   }

@@ -2,10 +2,10 @@ import { Contract, ContractPage } from '../../hcm/domain/contract.entity';
 import { Employee } from '../../hcm/domain/employee.entity';
 import { stageOf, TechnicalOrder } from '../../operations/domain/technical-order.entity';
 
-/** "Buenos días" until noon, "Buenas tardes" until 19:00, then "Buenas noches", on Lima's clock. */
+/** "Buenos días" from 05:00, "Buenas tardes" from noon and "Buenas noches" from 19:00 until dawn, on Lima's clock. */
 export function greeting(now = new Date()): string {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'America/Lima' }).format(now));
-  return hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  return hour >= 5 && hour < 12 ? 'Buenos días' : hour >= 12 && hour < 19 ? 'Buenas tardes' : 'Buenas noches';
 }
 
 /** Orders still to finish, and today's visits by start time. */

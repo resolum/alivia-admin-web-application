@@ -1,6 +1,5 @@
 import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, Injector, OnDestroy, OnInit, signal, viewChild, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { districtOf } from '../../../../shared/domain/map-links';
 import {
   BusinessProfile as Profile, FIELD_TAB, formOf, hoursText, logoError, mapQuery, phoneText, ProfileForm, ProfileTab, TABS, validate,
@@ -11,9 +10,9 @@ import { BusinessApi } from '../../../infrastructure/business.api';
 @Component({ selector: 'app-business-profile', imports: [FormsModule], templateUrl: './business-profile.html', styleUrl: './business-profile.css' })
 export class BusinessProfile implements OnInit, OnDestroy {
   private readonly api = inject(BusinessApi);
-  private readonly sanitizer = inject(DomSanitizer);
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
   private readonly pill = viewChild<ElementRef<HTMLElement>>('pill');
+  private readonly map = viewChild<ElementRef<HTMLIFrameElement>>('map');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private resize: ResizeObserver | null = null;
@@ -36,17 +35,22 @@ export class BusinessProfile implements OnInit, OnDestroy {
   protected readonly phoneText = phoneText;
   protected readonly hours = computed(() => hoursText(this.profile()?.businessHours ?? null));
   protected readonly district = computed(() => districtOf(this.profile()?.address?.formattedAddress ?? null));
-  protected readonly mapUrl = computed<SafeResourceUrl | null>(() => {
+  /** Coordinates as a "lat,lng" query, only when both are finite numbers: nothing else from the backend reaches a URL. */
+  private readonly coordinates = computed(() => {
     const address = this.profile()?.address;
-    // Only this fixed Google Maps embed URL is trusted; the query is URI-encoded numbers.
-    return address ? this.sanitizer.bypassSecurityTrustResourceUrl(`https://maps.google.com/maps?q=${mapQuery(address)}&z=16&output=embed`) : null;
+    return address && Number.isFinite(address.latitude) && Number.isFinite(address.longitude) ? mapQuery(address) : null;
   });
-  protected readonly mapLink = computed(() => {
-    const address = this.profile()?.address;
-    return address ? `https://www.google.com/maps/search/?api=1&query=${mapQuery(address)}` : null;
-  });
+  protected readonly hasMap = computed(() => this.coordinates() !== null);
+  protected readonly mapLink = computed(() => this.coordinates() && `https://www.google.com/maps/search/?api=1&query=${this.coordinates()}`);
 
   constructor() {
+    // A fixed Google Maps origin plus numeric coordinates, so Angular's sanitizer needs no bypass for the embed.
+    afterRenderEffect(() => {
+      const frame = this.map()?.nativeElement;
+      const query = this.coordinates();
+      const url = query && `https://maps.google.com/maps?q=${query}&z=16&output=embed`;
+      if (frame && url && frame.src !== url) frame.src = url;
+    });
     // The pill follows the active tab; its first position is written without a transition so it never slides in from 0.
     afterRenderEffect(() => {
       const button = this.placePill(true);
@@ -74,7 +78,9 @@ export class BusinessProfile implements OnInit, OnDestroy {
     return button;
   }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void { void this.initialize(); }
+
+  private async initialize(): Promise<void> {
     try {
       const profile = await this.api.profile();
       this.profile.set(profile);
