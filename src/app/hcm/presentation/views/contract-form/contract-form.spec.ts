@@ -48,6 +48,14 @@ describe('ContractForm', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/hcm/contracts']);
   });
 
+  it('keeps the notes as text when the backend sends a contract without notes', async () => {
+    store.selected.mockReturnValue({ ...contract, notes: null });
+    const component = create('3', '7');
+    await (component as unknown as { initialize(): Promise<void> }).initialize();
+    const form = (component as unknown as { form: { controls: { notes: { value: string } } } }).form;
+    expect(form.controls.notes.value).toBe('');
+  });
+
   it('loads and updates an existing contract', async () => {
     store.selected.mockReturnValue(contract);
     const component = create('3', '7');

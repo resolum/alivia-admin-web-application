@@ -21,12 +21,21 @@ export const API_PATHS = {
   hiringRequests: environment.API_HIRING_REQUESTS_PATH,
   technicalOrders: environment.API_TECHNICAL_ORDERS_PATH,
   servicedHomes: environment.API_SERVICED_HOMES_PATH,
+  devices: environment.API_DEVICES_PATH,
+  edges: environment.API_EDGES_PATH,
   careAgenda: environment.API_CARE_AGENDA_PATH,
   careShifts: environment.API_CARE_SHIFTS_PATH,
   caregivers: environment.API_CAREGIVERS_PATH,
   medicationAdministrations: environment.API_MEDICATION_ADMINISTRATIONS_PATH,
   notifications: environment.API_NOTIFICATIONS_PATH,
   autonomyMetrics: environment.API_AUTONOMY_METRICS_PATH,
+  assistedPersons: environment.API_ASSISTED_PERSONS_PATH,
+  handovers: environment.API_HANDOVERS_PATH,
+  analyticsSales: environment.API_ANALYTICS_SALES_PATH,
+  analyticsOverview: environment.API_ANALYTICS_OVERVIEW_PATH,
+  businesses: environment.API_BUSINESSES_PATH,
+  businessProfiles: environment.API_BUSINESS_PROFILES_PATH,
+  administrators: environment.API_ADMINISTRATORS_PATH,
 } as const;
 export const ACCESS_TOKEN_KEY = 'alivia.iam.access-token';
 /** Kept next to the access token; in localStorage when the user chose "Recordarme en este equipo". */

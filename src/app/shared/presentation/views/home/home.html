@@ -1,1 +1,106 @@
-<p>home works!</p>
+<section class="page home">
+  <header class="hello">
+    <h1>{{ greeting() }}@if (name()) {, {{ name() }}}</h1>
+    <p>Resumen operativo y centro de decisiones de Alivia · <span class="date">{{ dateText }}</span></p>
+  </header>
+
+  @let o = orderStats();
+  @let h = hiringStats();
+  @let s = subscriptionStats();
+  @let st = staffStats();
+
+  <section class="kpis" aria-label="Pendientes del día">
+    <a class="kpi" routerLink="/operations">
+      <span class="label">Órdenes técnicas activas</span>
+      <span class="figure"><strong>{{ value(o, 'active') }}</strong>
+        @if (o) { <small>{{ o.inProgress }} en curso · <b [class.alert]="o.unassigned > 0">{{ o.unassigned }} sin asignar</b></small> }</span>
+      <span class="more">Ver detalle</span>
+    </a>
+    <a class="kpi" routerLink="/hiring">
+      <span class="label">Contrataciones en proceso</span>
+      <span class="figure"><strong>{{ value(h, 'open') }}</strong>
+        @if (h) { <small><b [class.alert]="h.followUp > 0">{{ h.followUp }} requieren seguimiento</b></small> }</span>
+      <span class="more">Ver detalle</span>
+    </a>
+    <a class="kpi" [class.attention]="!!s && s.attention > 0" routerLink="/subscriptions">
+      <span class="label">Suscripciones en atención</span>
+      <span class="figure"><strong>{{ value(s, 'attention') }}</strong>
+        @if (s) { <small>{{ s.renewing }} renuevan en 15 días</small> }</span>
+      <span class="more">Ver detalle</span>
+    </a>
+    <a class="kpi" routerLink="/hcm/work-schedules">
+      <span class="label">Configuración de personal</span>
+      <span class="figure"><strong>{{ value(st, 'withoutSchedule') }}</strong>
+        @if (st) { <small>sin horario@if (st.expiring !== null) { · {{ st.expiring }} contratos por vencer }</small> }</span>
+      <span class="more">Ver detalle</span>
+    </a>
+  </section>
+
+  <section class="card orders" aria-labelledby="orders-title">
+    <header>
+      <div><h2 id="orders-title">Órdenes técnicas de hoy</h2><p>Visitas programadas en campo.</p></div>
+      @if (o) { <span class="count">{{ o.today.length }} {{ o.today.length === 1 ? 'orden' : 'órdenes' }}</span> }
+    </header>
+    @if (o === undefined) {
+      <p class="state" aria-busy="true">Cargando órdenes…</p>
+    } @else if (o === null) {
+      <p class="state" role="alert">No se pudieron cargar las órdenes técnicas.</p>
+    } @else if (!o.today.length) {
+      <p class="state">No hay visitas programadas para hoy.</p>
+    } @else {
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Código y tipo</th><th>Hogar y distrito</th><th>Horario</th><th>Técnico</th><th class="end">Estado y acción</th></tr></thead>
+          <tbody>
+            @for (order of o.today; track order.id) {
+              @let stage = stageOf(order);
+              <tr [class.incident]="!!order.incidentId">
+                <td><strong>{{ orderCode(order) }}</strong><small>{{ order.incidentId ? 'Incidencia' : serviceTypeLabel[order.serviceType] }}</small></td>
+                <td><strong>{{ order.contactName ?? 'Hogar de la solicitud' }}</strong><small>{{ districtOf(order.directions) ?? 'Sin distrito' }}</small></td>
+                <td class="num">{{ timeWindow(order) }}</td>
+                <td [class.unassigned]="!order.technicianName">{{ order.technicianName ?? 'Por asignar' }}</td>
+                <td class="end">
+                  <span class="status {{ stage.toLowerCase() }}">{{ stageLabel[stage] }}</span>
+                  <a class="act" [class.primary]="stage === 'PENDING'" [routerLink]="['/operations', order.id]">{{ stage === 'PENDING' ? 'Asignar' : 'Ver' }}</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <footer><a routerLink="/operations">Ver todas las órdenes</a></footer>
+  </section>
+
+  <section class="areas" aria-label="Resumen por área">
+    <article class="card area">
+      <h2>Gestión comercial</h2>
+      <dl>
+        <div><dt>Contrataciones en proceso</dt><dd>{{ value(h, 'open') }}</dd></div>
+        <div><dt>Suscripciones con atención</dt><dd [class.alert]="!!s && s.attention > 0">{{ value(s, 'attention') }}</dd></div>
+        <div><dt>Renovaciones en 15 días</dt><dd>{{ value(s, 'renewing') }}</dd></div>
+      </dl>
+      <a routerLink="/subscriptions">Ver suscripciones</a>
+    </article>
+    <article class="card area">
+      <h2>Capital humano</h2>
+      <dl>
+        <div><dt>Colaboradores activos</dt><dd>{{ value(st, 'active') }}</dd></div>
+        <div><dt>Sin contrato vigente</dt><dd [class.alert]="!!st && !!st.withoutContract">{{ value(st, 'withoutContract') }}</dd></div>
+        <div><dt>Sin horario configurado</dt><dd [class.alert]="!!st && st.withoutSchedule > 0">{{ value(st, 'withoutSchedule') }}</dd></div>
+        <div><dt>Contratos por vencer (30 días)</dt><dd [class.alert]="!!st && !!st.expiring">{{ value(st, 'expiring') }}</dd></div>
+      </dl>
+      <a routerLink="/hcm/employees">Ver empleados</a>
+    </article>
+    <article class="card area">
+      <h2>Dispositivos IoT</h2>
+      @let d = devices();
+      <dl>
+        <div><dt>Conectados</dt><dd class="ok">{{ value(d, 'CONNECTED') }}</dd></div>
+        <div><dt>Desconectados</dt><dd [class.alert]="!!d && !!d['DISCONNECTED']">{{ value(d, 'DISCONNECTED') }}</dd></div>
+        <div><dt>Sin reportes aún</dt><dd>{{ value(d, 'UNKNOWN') }}</dd></div>
+      </dl>
+      <a routerLink="/devices">Ver dispositivos</a>
+    </article>
+  </section>
+</section>
