@@ -1,0 +1,25 @@
+<section class="page commercial-home">
+  <header class="welcome"><div><span>INICIO</span><h1>Buenos días</h1><p>Este es el resumen de la gestión comercial de Alivia.</p></div><span class="shift">Turno de hoy</span></header>
+  @if (error()) { <div class="notice error-notice"><span>⚠ {{ error() }}</span><button (click)="load()">Reintentar</button></div> }
+  <div class="summary">
+    <article><small>NUEVAS CONTRATACIONES</small><strong>{{ hiring.summary().newRequests }}</strong><span>{{ hiring.summary().preauthorized }} preautorizadas</span><i>▣</i></article>
+    <article><small>REQUIEREN DECISIÓN</small><strong>{{ decisionCount() }}</strong><span>evaluaciones técnicas</span><i>✓</i></article>
+    <article class="danger"><small>SUSCRIPCIONES CON ATENCIÓN</small><strong>{{ subscriptions.counts().ATTENTION }}</strong><span>cobros por revisar</span><i>!</i></article>
+    <article><small>PRÓXIMAS RENOVACIONES</small><strong>{{ subscriptions.counts().RENEWING }}</strong><span>en los próximos 15 días</span><i>↻</i></article>
+  </div>
+  @if (loading() && hiring.requests().length === 0 && subscriptions.subscriptions().length === 0) { <div class="card loading">Cargando resumen comercial…</div> }
+  @else {
+    <div class="dashboard-grid">
+      <section class="card priority"><header><div><h2>Contrataciones prioritarias</h2><p>Casos que requieren avance del área comercial</p></div><span>{{ hiring.requests().length }} registradas</span></header>
+        <div class="stage-tabs"><b>Todas ({{ hiring.requests().length }})</b><span>Solicitud y pago</span><span>Evaluación técnica</span><span>Instalación</span></div>
+        @for (request of priority(); track request.id) { <article><div><p><strong>{{ request.code }}</strong><span>{{ request.planName }}</span></p><small class="{{ payment(request).tone }}">{{ payment(request).label }}</small><em>{{ stage(request) }}</em></div><a routerLink="/commercial/hiring">Ver contratación</a></article> }
+        @empty { <p class="empty-row">No hay contrataciones pendientes.</p> }
+        <footer><a routerLink="/commercial/hiring">Ver todas las contrataciones →</a></footer>
+      </section>
+      <aside>
+        <section class="card renewals"><header><h2>Próximas renovaciones</h2><span>15 días</span></header>@for (item of renewals(); track item.id) { <article><time>{{ renewalDay(item) }}</time><div><strong>{{ home(item) }}</strong><small>{{ item.planName }}</small></div><span>Renovación programada</span></article> } @empty { <p>No hay renovaciones próximas.</p> }<a routerLink="/commercial/subscriptions">Ver todas las renovaciones →</a></section>
+        <section class="card plans"><header><h2>Planes comerciales activos</h2><b>{{ plans.plans().length }}</b></header>@for (plan of plans.plans().slice(0, 3); track plan.id) { <article><span>●</span><div><strong>{{ plan.name }}</strong><small>{{ plan.description }}</small></div></article>}<a routerLink="/commercial/plans">Ver catálogo de planes →</a></section>
+      </aside>
+    </div>
+  }
+</section>

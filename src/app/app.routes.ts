@@ -28,7 +28,7 @@ export const routes: Routes = [
   ] },
   { path: 'commercial', component: CommercialShell, canActivate: [requireSession, requireSubscriptionManager], children: [
     { path: '', pathMatch: 'full', redirectTo: 'home' },
-    comingSoon('home', 'Inicio'),
+    { path: 'home', loadComponent: () => import('./subscriptions/presentation/views/commercial-home/commercial-home').then(module => module.CommercialHome), data: { title: 'Inicio' } },
     { path: 'plans', loadComponent: () => import('./subscriptions/presentation/views/plans-catalog/plans-catalog').then(module => module.PlansCatalog), data: { title: 'Planes' } },
     { path: 'hiring', loadComponent: () => import('./subscriptions/presentation/views/hiring-board/hiring-board').then(module => module.HiringBoard), data: { title: 'Contrataciones' } },
     { path: 'subscriptions', loadChildren: () => import('./subscriptions/presentation/subscriptions.routes').then(module => module.COMMERCIAL_SUBSCRIPTIONS_ROUTES) },
