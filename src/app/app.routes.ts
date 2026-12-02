@@ -5,6 +5,7 @@ import { CareShell } from './shared/presentation/layout/care-shell/care-shell';
 import { AdminShell } from './shared/presentation/layout/admin-shell/admin-shell';
 import { TechnicianShell } from './shared/presentation/layout/technician-shell/technician-shell';
 import { ComingSoon } from './shared/presentation/views/coming-soon/coming-soon';
+import { Home } from './shared/presentation/views/home/home';
 
 const comingSoon = (path: string, title: string) => ({ path, component: ComingSoon, data: { title } });
 
@@ -17,12 +18,12 @@ export const routes: Routes = [
   { path: 'reset-password', loadChildren: () => import('./iam/presentation/iam.routes').then(module => module.RESET_PASSWORD_ROUTES) },
   { path: 'technician', component: TechnicianShell, canActivate: [requireSession, requireTechnician], children: [
     { path: '', pathMatch: 'full', redirectTo: 'home' },
-    comingSoon('home', 'Inicio'),
+    { path: 'home', component: Home, data: { title: 'Inicio' } },
     { path: 'orders', loadChildren: () => import('./operations/presentation/operations.routes').then(module => module.MY_ORDERS_ROUTES) },
     { path: 'calendar', loadChildren: () => import('./operations/presentation/operations.routes').then(module => module.MY_CALENDAR_ROUTES) },
     { path: 'households', loadChildren: () => import('./subscriptions/presentation/subscriptions.routes').then(module => module.MY_HOMES_ROUTES) },
-    comingSoon('equipment', 'Equipos y dispositivos'),
-    comingSoon('metrics', 'Métricas'),
+    { path: 'equipment', loadComponent: () => import('./resources/presentation/views/technician-equipment/technician-equipment').then(module => module.TechnicianEquipment), data: { title: 'Equipos y dispositivos' } },
+    { path: 'metrics', loadComponent: () => import('./analytics/presentation/views/technician-metrics/technician-metrics').then(module => module.TechnicianMetrics), data: { title: 'Métricas' } },
     { path: '**', redirectTo: 'home' },
   ] },
   { path: 'commercial', component: CommercialShell, canActivate: [requireSession, requireSubscriptionManager], children: [
