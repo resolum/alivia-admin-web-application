@@ -76,4 +76,40 @@ describe('AssistanceApi', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('offline'));
     await expect(api.notifications()).rejects.toMatchObject({ status: 0 });
   });
+
+  it('reads the persons, the home status and the recent events of one person', async () => {
+    fetchMock.mockResolvedValueOnce(json([{ id: 3 }])).mockResolvedValueOnce(json({ edgeLink: 'OFFLINE' })).mockResolvedValueOnce(json({ personId: 3, limit: 50, items: [{ eventId: 'e1' }] }));
+    const api = new AssistanceApi();
+    await api.assistedPersons();
+    await api.homeStatus(3);
+    expect(await api.recentEvents(3)).toEqual([{ eventId: 'e1' }]);
+    expect([call(0).url, call(1).url, call(2).url]).toEqual(['/api/v1/assisted-persons', '/api/v1/assisted-persons/3/devices/status', '/api/v1/assisted-persons/3/events/recent?limit=50']);
+  });
+
+  it('reads the handovers and shifts of one person', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(json([])));
+    const api = new AssistanceApi();
+    await api.handovers(3);
+    await api.shifts('2026-11-16', '2026-11-22', 3);
+    expect(call(0).url).toBe('/api/v1/assisted-persons/3/handovers');
+    expect(decodeURIComponent(call(1).url)).toBe('/api/v1/assisted-persons/3/shifts?from=2026-11-16T05:00:00.000Z&to=2026-11-23T04:59:59.000Z');
+  });
+
+  it('requests, answers, substitutes and escalates handovers', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(json({})));
+    const api = new AssistanceApi();
+    await api.requestHandover('10', '11', ['Almuerzo'], ['Pastilla 14:00']);
+    await api.answerHandover('4', true, 6, [], []);
+    await api.proposeSubstitute('4', 8, 'Rosa');
+    await api.escalateHandover('4');
+    expect([0, 1, 2, 3].map(index => call(index).url)).toEqual(['/api/v1/handovers/request', '/api/v1/handovers/4/answer', '/api/v1/handovers/4/substitute', '/api/v1/handovers/4/escalate']);
+    expect(JSON.parse(call(0).init.body as string)).toEqual({ fromShiftId: '10', toShiftId: '11', attended: ['Almuerzo'], pending: ['Pastilla 14:00'] });
+    expect(JSON.parse(call(1).init.body as string)).toEqual({ accept: true, actorId: '6', attended: [], pending: [] });
+    expect(JSON.parse(call(2).init.body as string)).toEqual({ substituteCaregiverId: '8', substituteCaregiverName: 'Rosa', actorId: '8' });
+  });
+
+  it('explains a handover that was already answered', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 409 }));
+    await expect(new AssistanceApi().answerHandover('4', false, null, [], [])).rejects.toMatchObject({ status: 409, message: 'Este relevo ya fue respondido. Recarga para ver su estado.' });
+  });
 });

@@ -1,0 +1,21 @@
+<section class="page tech-home">
+  <header class="welcome"><div><span>INICIO</span><h1>Buenos días</h1><p>Estas son tus actividades técnicas para hoy.</p></div><span class="date">{{ day(today) }}</span></header>
+  @if (error()) { <div class="notice error-notice"><span>⚠ {{ error() }}</span><button (click)="load()">Reintentar</button></div> }
+  <div class="summary">
+    <article><small>ÓRDENES PARA HOY</small><strong>{{ counts().today }}</strong><span>visitas programadas</span><i>▣</i></article>
+    <article><small>EN ATENCIÓN</small><strong>{{ counts().active }}</strong><span>orden en curso</span><i>➤</i></article>
+    <article class="danger"><small>INCIDENCIAS</small><strong>{{ counts().urgent }}</strong><span>requieren atención</span><i>!</i></article>
+    <article><small>PENDIENTES</small><strong>{{ counts().pending }}</strong><span>por completar</span><i>✓</i></article>
+  </div>
+  @if (loading() && orders().length === 0) { <div class="card loading">Cargando tu jornada…</div> }
+  @else if (next(); as order) {
+    <article class="next-card">
+      <header><b>PRÓXIMA VISITA ASIGNADA</b><span>◷ {{ window(order) }}</span></header>
+      <div class="next-body"><div class="order-info"><p><strong>{{ code(order) }}</strong><span>{{ typeLabel[order.serviceType] }}</span></p><h2>{{ home(order) }}</h2><small>⌖ {{ order.directions || 'Dirección por confirmar' }}</small>@if (order.contactPhone) { <small>☎ {{ order.contactPhone }}</small> }</div><div class="visit-time"><small>VENTANA DE SERVICIO</small><strong>{{ window(order) }}</strong><a [routerLink]="['/technician/orders', order.id]">Ver orden técnica →</a></div></div>
+    </article>
+  } @else if (!loading() && !error()) { <div class="card empty"><strong>No tienes visitas pendientes hoy.</strong><span>Revisa el calendario para consultar tus próximas asignaciones.</span></div> }
+  <div class="home-grid">
+    <section class="card agenda"><header><h2>Agenda de hoy</h2><a routerLink="/technician/calendar">Ver calendario →</a></header>@for (order of todayOrders(); track order.id) { <a [routerLink]="['/technician/orders', order.id]"><time>{{ order.startTime.slice(0, 5) }}</time><span><strong>{{ typeLabel[order.serviceType] }}</strong><small>{{ home(order) }}</small></span><b>Ver detalle ›</b></a> } @empty { <p>No hay órdenes programadas para hoy.</p> }</section>
+    <section class="card shortcuts"><h2>Accesos rápidos</h2><a routerLink="/technician/orders">Mis órdenes <span>→</span></a><a routerLink="/technician/households">Hogares asignados <span>→</span></a><a routerLink="/technician/equipment">Equipos y dispositivos <span>→</span></a></section>
+  </div>
+</section>
